@@ -30,6 +30,9 @@ export async function saveConnection(
   const { error } = await db().from("google_connections").upsert({
     user_id: userId,
     refresh_token_enc: seal(tokens.refresh_token, "TOKEN_ENCRYPTION_KEY", context(userId, "refresh")),
+    refresh_token_expires_at: tokens.refresh_token_expires_in
+      ? new Date(Date.now() + tokens.refresh_token_expires_in * 1000).toISOString()
+      : null,
     ...accessColumns(userId, tokens),
     scopes: (tokens.scope ?? "").split(" ").filter(Boolean),
     state: health.state,
@@ -103,7 +106,7 @@ export function describeError(e: unknown): { state: ConnectionState; code: strin
       return {
         state: "account_not_linked",
         code,
-        message: "Dein Google-Konto hat kein Google-Health-Profil. Richte zuerst die Google-Health-App mit diesem Konto ein.",
+        message: "Dein Google-Konto hat kein Google-Health-Profil. Öffne die Google-Health-App, melde dich mit diesem Konto an und erstelle ein Profil oder ziehe dein Fitbit-Konto um. Synchronisiere danach hier erneut.",
         fatal: true,
       };
     if (code === "SERVICE_DISABLED")

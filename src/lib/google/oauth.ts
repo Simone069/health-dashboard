@@ -44,6 +44,8 @@ export type TokenResponse = {
   access_token: string;
   expires_in: number;
   refresh_token?: string;
+  /** Sekunden; nur bei befristetem Zugriff, z. B. im Testing-Modus */
+  refresh_token_expires_in?: number;
   scope?: string;
   id_token?: string;
 };

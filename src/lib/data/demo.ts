@@ -210,6 +210,7 @@ export function demoRepository(timeZone: string, now = new Date()): HealthReposi
     connection: async (): Promise<ConnectionInfo> => ({
       state: "not_connected",
       connectedAt: null,
+      accessExpiresAt: null,
       lastSyncAt: null,
       lastError: null,
       scopes: [],

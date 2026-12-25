@@ -81,8 +81,9 @@ describe("Health-Client", () => {
 describe("Zuordnung der API-Felder", () => {
   const date = { year: 2026, month: 1, day: 2 };
   it("lässt fehlende Werte leer", () => {
-    expect(mapDailyRollup("steps", [{ civilStartTime: { date } }, { civilStartTime: { date }, steps: {} }])).toEqual([]);
-    expect(mapDailyRollup("steps", [{ civilStartTime: { date }, steps: { countSum: "0" } }])).toEqual([{ date: "2026-01-02", steps: 0 }]);
+    expect(mapDailyRollup("steps", [{ civilStartTime: { date } }])).toEqual([]);
+    expect(mapDailyRollup("heart-rate", [{ civilStartTime: { date }, heartRate: {} }])).toEqual([]);
+    expect(mapDailyRollup("steps", [{ civilStartTime: { date }, steps: {} }])).toEqual([{ date: "2026-01-02", steps: 0 }]);
     expect(mapDaily("daily-heart-rate-variability", [{ dailyHeartRateVariability: { date, averageHeartRateVariabilityMilliseconds: 41.5 } }])).toEqual([
       { date: "2026-01-02", hrv_ms: 41.5, hrv_deep_ms: null },
     ]);

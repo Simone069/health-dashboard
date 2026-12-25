@@ -3,7 +3,7 @@ import type { SleepStageType } from "@/lib/data/types";
 import { localDate } from "@/lib/dates";
 import type { DataPoint, GDate, RollupPoint } from "./health-types";
 
-/** Wandelt API-Antworten in Datenbankzeilen um. Fehlt ein Feld, wird es `null`, nie 0. */
+/** Wandelt API-Antworten in Datenbankzeilen um. Fehlende Daten werden `null`, nie 0. */
 
 const num = (v: string | number | undefined | null): number | null => {
   if (v === undefined || v === null || v === "") return null;
@@ -27,8 +27,10 @@ export const fromGDate = (d: GDate) =>
 export type DailyRow = { date: string } & Record<string, number | null | string>;
 
 const rollups: Record<string, (p: RollupPoint) => Record<string, number | null> | null> = {
-  steps: (p) => p.steps ? { steps: int(p.steps.countSum) } : null,
-  distance: (p) => p.distance ? { distance_m: milli(p.distance.millimetersSum) } : null,
+  // Laut Google gibt es ohne getragenes Gerät gar keinen Eintrag. Ein Eintrag ohne Zahl ist daher eine
+  // echte Null (https://developers.google.com/health/data-presence-and-true-zeros).
+  steps: (p) => p.steps ? { steps: int(p.steps.countSum) ?? 0 } : null,
+  distance: (p) => p.distance ? { distance_m: milli(p.distance.millimetersSum) ?? 0 } : null,
   "total-calories": (p) => p.totalCalories ? { calories_kcal: num(p.totalCalories.kcalSum) } : null,
   "active-minutes": (p) => {
     const levels = p.activeMinutes?.activeMinutesRollupByActivityLevel;

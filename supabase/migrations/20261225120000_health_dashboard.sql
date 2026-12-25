@@ -17,6 +17,8 @@ create table public.google_connections (
   user_id uuid primary key references public.app_users (id) on delete cascade,
   health_user_id text,
   refresh_token_enc text not null,
+  -- nur gesetzt, wenn Google den Zugriff befristet (Testing-Modus: 7 Tage)
+  refresh_token_expires_at timestamptz,
   access_token_enc text,
   access_token_expires_at timestamptz,
   scopes text[] not null default '{}',

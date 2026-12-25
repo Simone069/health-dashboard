@@ -35,10 +35,11 @@ const toGDate = (date: string): GDate => {
 export type HealthClient = ReturnType<typeof healthClient>;
 
 /**
- * Schlanker Client für die vier benötigten Methoden. Anfragen laufen nacheinander mit
- * Mindestabstand, damit das Limit pro Person (300 Anfragen pro Minute) eingehalten wird.
+ * Schlanker Client für die benötigten Methoden. Anfragen laufen nacheinander mit Mindestabstand:
+ * Google erlaubt nicht verifizierten Apps 2.5 Anfragen pro Sekunde und Person
+ * (https://developers.google.com/health/rate-limits).
  */
-export function healthClient(getToken: (forceRefresh?: boolean) => Promise<string>, minGapMs = 210) {
+export function healthClient(getToken: (forceRefresh?: boolean) => Promise<string>, minGapMs = 420) {
   let nextSlot = 0;
 
   async function request<T>(path: string, init?: { method: "POST"; body: object }): Promise<T> {

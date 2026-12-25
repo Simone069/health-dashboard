@@ -52,9 +52,19 @@ export default async function ConnectionPage({ searchParams }: PageProps<"/conne
           <p className="mt-1 text-sm text-muted">
             {connected && c.connectedAt ? `${user.email}, verbunden seit ${formatDateTime(c.connectedAt, timeZone)}` : `Angemeldet als ${user.email}`}
           </p>
+          {c.accessExpiresAt && c.state !== "reauth_required" && (
+            <p className="mt-3 text-sm text-warn">
+              Google hat den Zugriff befristet, voraussichtlich bis {formatDateTime(c.accessExpiresAt, timeZone)}. Danach musst du neu verbinden. Im README steht, wie
+              du das vermeidest.
+            </p>
+          )}
           {c.lastError && <p className="mt-3 text-sm">{c.lastError}</p>}
 
-          <ul className="mt-6 space-y-3 text-sm">
+          <p className="mt-6 text-sm text-muted">
+            Das Dashboard liest diese Daten aus Google Health, um Übersichten und Verläufe zu zeigen. Es speichert sie in deiner
+            Supabase-Datenbank und gibt sie nicht weiter.
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
             {PERMISSIONS.map((p) => {
               const granted = c.scopes.includes(p.scope);
               return (

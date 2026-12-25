@@ -66,7 +66,7 @@ export function supabaseRepository(userId: string): HealthRepository {
 
 async function connectionInfo(userId: string): Promise<ConnectionInfo> {
   const [connection, run] = await Promise.all([
-    db().from("google_connections").select("state, connected_at, last_sync_at, last_error, scopes").eq("user_id", userId).maybeSingle(),
+    db().from("google_connections").select("state, connected_at, refresh_token_expires_at, last_sync_at, last_error, scopes").eq("user_id", userId).maybeSingle(),
     db().from("sync_runs").select("status, trigger, started_at, finished_at, counts, issues").eq("user_id", userId)
       .order("started_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -77,6 +77,7 @@ async function connectionInfo(userId: string): Promise<ConnectionInfo> {
   return {
     state: (c?.state as ConnectionState | undefined) ?? "not_connected",
     connectedAt: c?.connected_at ?? null,
+    accessExpiresAt: c?.refresh_token_expires_at ?? null,
     lastSyncAt: c?.last_sync_at ?? null,
     lastError: c?.last_error ?? null,
     scopes: c?.scopes ?? [],

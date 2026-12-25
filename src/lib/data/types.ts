@@ -93,6 +93,8 @@ export type SyncIssue = { step: string; code: string; message: string };
 export type ConnectionInfo = {
   state: ConnectionState;
   connectedAt: string | null;
+  /** gesetzt, wenn Google den Zugriff befristet hat */
+  accessExpiresAt: string | null;
   lastSyncAt: string | null;
   lastError: string | null;
   scopes: string[];
