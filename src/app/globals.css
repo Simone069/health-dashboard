@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
+/* Schriftgrössen nach Apples Textstilen (Footnote 13, Subhead 15, Body 17 …), Flächen nach den dunklen
+   Systemfarben. Farbe gehört nur zu Messgrössen und Status, Bedienelemente bleiben neutral. */
 @theme inline {
-  --color-page: #0b0b0c;
-  --color-surface: #161618;
-  --color-raised: #1f1f22;
-  --color-line: #2a2a2e;
-  --color-ink: #f2f2f3;
-  --color-muted: #a0a0a8;
-  --color-faint: #85858e;
-  --color-heart: #eb6263;
+  --color-page: #000000;
+  --color-surface: #1c1c1e;
+  --color-raised: #2c2c2e;
+  --color-line: var(--line);
+  --color-ink: #ffffff;
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-heart: #f06a6b;
   --color-hrv: #00a888;
   --color-steps: #338ced;
   --color-sleep: #9887ef;
   --color-active: #e76624;
-  --color-good: #53c556;
-  --color-warn: #fbb315;
-  --color-bad: #f07071;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-good: #30d158;
+  --color-warn: #ffd600;
+  --color-bad: #ff8a8c;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 2.5625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.375rem;
 }
 
 :root {
   color-scheme: dark;
+  --line: #3a3a3c;
+  --muted: #a6a6ad;
+  --faint: #98989f;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: #7c7c80;
+    --muted: #d0d0d6;
+    --faint: #c4c4ca;
+  }
 }
 
 body {
@@ -30,14 +59,86 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@layer components {
+  /* Nur für Navigation, die über dem Inhalt schwebt, nie für Karten. */
+  .glass {
+    background: rgb(44 44 46 / 0.72);
+    border: 0.5px solid rgb(255 255 255 / 0.14);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+  .btn,
+  .btn-primary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 14px;
+    padding: 0.5rem 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    background: var(--color-raised);
+    transition: background-color 0.15s, transform 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    background: #3a3a3c;
+  }
+  .btn[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: #000;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #e5e5ea;
+  }
+  .btn:active:not(:disabled),
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  :disabled:is(.btn, .btn-primary, .field) {
+    opacity: 0.6;
+  }
+  .field {
+    min-height: 2.75rem;
+    border-radius: 12px;
+    background: var(--color-raised);
+    padding: 0.5rem 0.875rem;
+    /* unter 16 px zoomt iOS beim Antippen */
+    font-size: 1rem;
+    line-height: 1.375rem;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .section-title {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-steps);
+  outline: 3px solid #0a84ff;
   outline-offset: 2px;
 }
 
 .recharts-surface:focus,
 .recharts-wrapper:focus {
   outline: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

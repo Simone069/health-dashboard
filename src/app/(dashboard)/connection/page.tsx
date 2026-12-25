@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Verbindung" };
 
 const PERMISSIONS = [
   { scope: HEALTH_SCOPES.activity, label: "Aktivität und Fitness", detail: "Schritte, aktive Minuten, Training, VO₂max" },
-  { scope: HEALTH_SCOPES.metrics, label: "Gesundheitswerte", detail: "Herzfrequenz, Ruhepuls, HRV, Atmung, SpO₂, Temperatur" },
+  { scope: HEALTH_SCOPES.metrics, label: "Gesundheitswerte", detail: "Herzfrequenz, Ruhepuls, HRV, Atmung, SpO₂, Temperatur, Gewicht, Grösse" },
   { scope: HEALTH_SCOPES.sleep, label: "Schlaf", detail: "Dauer, Phasen und Verlauf" },
 ];
 const RUN_STATUS = { running: "Läuft", success: "Erfolgreich", partial: "Teilweise erfolgreich", failed: "Fehlgeschlagen" };
@@ -81,7 +81,7 @@ export default async function ConnectionPage({ searchParams }: PageProps<"/conne
 
           {(!connected || status.needsReconnect) && (
             // Route Handler: normaler Link, damit Next.js ihn nicht vorab lädt.
-            <a href="/api/auth/connect" className="mt-6 inline-block rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-page">
+            <a href="/api/auth/connect" className="btn-primary mt-6">
               {connected ? "Erneut verbinden" : "Google Health verbinden"}
             </a>
           )}
@@ -116,21 +116,21 @@ export default async function ConnectionPage({ searchParams }: PageProps<"/conne
       </div>
 
       <Card className="mt-4">
-        <h2 className="font-medium">Konto</h2>
+        <h2 className="font-semibold">Konto</h2>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
           {connected && (
             <form action="/api/google/disconnect" method="post">
               <label className="flex items-center gap-2.5 text-sm text-muted">
                 <input type="checkbox" name="deleteData" className="size-4 accent-steps" />
-                Auch alle gespeicherten Gesundheitsdaten endgültig löschen
+                Auch alle gespeicherten Gesundheitsdaten und das Profil endgültig löschen
               </label>
-              <button type="submit" className="mt-3 rounded-xl border border-bad/50 px-4 py-2 text-sm text-bad hover:bg-bad/10">
+              <button type="submit" className="btn mt-3 text-bad">
                 Google Health trennen
               </button>
             </form>
           )}
           <form action="/api/auth/logout" method="post">
-            <button type="submit" className="rounded-xl bg-raised px-4 py-2 text-sm hover:bg-line">Abmelden</button>
+            <button type="submit" className="btn">Abmelden</button>
           </form>
         </div>
       </Card>

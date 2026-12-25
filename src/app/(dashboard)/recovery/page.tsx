@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ChartCard } from "@/components/charts/chart-card";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { EmptyState, PageHeader, SegmentedLinks } from "@/components/ui";
@@ -60,7 +61,7 @@ export default async function RecoveryPage({ searchParams }: PageProps<"/recover
       >
         {last && average !== null ? (
           <>
-            <p className="mb-3 text-3xl font-semibold tracking-tight">
+            <p className="mb-3 text-3xl font-bold tracking-tight">
               {formatValue(last.value, m.format)}
               <span className="ml-1.5 text-base font-normal text-muted">{m.unit}</span>
               <span className="ml-3 text-xs font-normal text-faint">{last.date === today ? "Heute" : formatDay(last.date, "weekday")}</span>
@@ -80,10 +81,11 @@ export default async function RecoveryPage({ searchParams }: PageProps<"/recover
         <SegmentedLinks label="Zeitraum" active={range} options={RANGES.map((r) => ({ value: r, label: `${r} Tage`, href: `/recovery?range=${r}` }))} />
       </PageHeader>
       <div className="grid gap-4 xl:grid-cols-2">{MAIN.map((m) => render(m, 260))}</div>
-      <h2 className="mt-8 mb-4 text-lg font-semibold tracking-tight">Weitere Erholungsmetriken</h2>
+      <h2 className="mt-8 mb-4 text-xl font-bold tracking-tight">Weitere Erholungsmetriken</h2>
       <div className="grid gap-4 xl:grid-cols-2">{MORE.map((m) => render(m, 180))}</div>
       <p className="mt-6 text-sm text-muted">
-        Die Google Health API liefert keinen fertigen Erholungswert. Dieses Dashboard zeigt deshalb nur gemessene Werte und keinen selbst berechneten Score.
+        Google liefert keinen fertigen Erholungswert. Diese Seite zeigt deshalb nur Messwerte. Was sie für dein Training heute bedeuten, steht mit offenen Regeln unter{" "}
+        <Link href="/training" className="text-ink underline underline-offset-2">Training</Link>.
       </p>
     </>
   );

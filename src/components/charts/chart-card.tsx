@@ -23,10 +23,10 @@ export function ChartCard({
 }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <section className={`min-w-0 rounded-2xl border border-white/6 bg-surface p-5 ${className}`}>
+    <section className={`min-w-0 rounded-[22px] bg-surface p-5 ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-medium">{title}</h2>
+          <h2 className="font-semibold">{title}</h2>
           {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
         </div>
         {table && (
@@ -36,9 +36,9 @@ export function ChartCard({
             aria-pressed={showTable}
             aria-label={`${title}: ${showTable ? "Diagramm" : "Tabelle"} anzeigen`}
             title={showTable ? "Diagramm anzeigen" : "Tabelle anzeigen"}
-            className="rounded-lg p-2 text-faint transition-colors hover:bg-raised hover:text-ink"
+            className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-raised hover:text-ink"
           >
-            {showTable ? <ChartLine size={16} aria-hidden /> : <Table2 size={16} aria-hidden />}
+            {showTable ? <ChartLine size={18} aria-hidden /> : <Table2 size={18} aria-hidden />}
           </button>
         )}
       </div>

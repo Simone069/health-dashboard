@@ -67,7 +67,7 @@ export default async function SleepPage({ searchParams }: PageProps<"/sleep">) {
         <div className="grid gap-4 xl:grid-cols-3">
           <Card>
             <h2 className="text-sm text-muted">Nacht auf {formatDay(night.localDate, "long")}</h2>
-            <p className="mt-3 text-5xl font-semibold tracking-tight">{night.minutesAsleep !== null ? formatMinutes(night.minutesAsleep) : "–"}</p>
+            <p className="mt-3 text-4xl font-bold tracking-tight">{night.minutesAsleep !== null ? formatMinutes(night.minutesAsleep) : "–"}</p>
             <p className="mt-2 text-sm text-muted">
               {formatTime(night.startTime, timeZone)} bis {formatTime(night.endTime, timeZone)} Uhr
             </p>
@@ -98,7 +98,7 @@ export default async function SleepPage({ searchParams }: PageProps<"/sleep">) {
             )}
           </Card>
           <Card className="xl:col-span-2">
-            <h2 className="mb-5 font-medium">Schlafverlauf</h2>
+            <h2 className="mb-5 font-semibold">Schlafverlauf</h2>
             {night.stages.length ? <Hypnogram session={night} timeZone={timeZone} /> : <EmptyState title="Kein Verlauf verfügbar" hint="Google liefert für diese Nacht keine einzelnen Abschnitte." />}
           </Card>
         </div>
@@ -121,14 +121,14 @@ export default async function SleepPage({ searchParams }: PageProps<"/sleep">) {
 
           <Card className="mt-4">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-medium">Schlafhistorie</h2>
+              <h2 className="font-semibold">Schlafhistorie</h2>
               <dl className="flex gap-5 sm:gap-8 sm:text-right">
                 <MiniStat label="Ø Dauer" value={average} format="hours" />
                 <MiniStat label="Ø Tiefschlaf" value={mean(available.map((d) => nights.get(d)?.minutesDeep))} format="hours" />
                 <MiniStat label="Ø REM" value={mean(available.map((d) => nights.get(d)?.minutesRem))} format="hours" />
               </dl>
             </div>
-            <div className="max-h-96 overflow-auto">
+            <div className="relative max-h-96 overflow-auto">
               <table className="w-full min-w-[620px] text-left text-sm tabular-nums">
                 <thead className="sticky top-0 bg-surface text-xs text-muted">
                   <tr>

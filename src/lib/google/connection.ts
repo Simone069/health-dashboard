@@ -1,7 +1,7 @@
 import "server-only";
 import type { ConnectionState } from "@/lib/data/types";
 import { open, seal } from "@/lib/server/crypto";
-import { DatabaseError, db } from "@/lib/server/supabase";
+import { DatabaseError, db, isMissingTable } from "@/lib/server/supabase";
 import { HealthApiError } from "./health-client";
 import { OAuthError, refreshAccessToken, type TokenResponse } from "./oauth";
 
@@ -126,6 +126,13 @@ export function describeError(e: unknown): { state: ConnectionState; code: strin
       return { state: "error", code, message: "Das Anfragelimit von Google ist erreicht. Die nächste Synchronisation holt den Rest nach.", fatal: true };
     return { state: "error", code, message: `Google Health API: ${e.message}`.slice(0, 300), fatal: false };
   }
+  if (isMissingTable(e))
+    return {
+      state: "error",
+      code: "DATABASE_UPDATE",
+      message: "In Supabase fehlt eine Tabelle. Führe die neueste Datei aus supabase/migrations im SQL Editor aus.",
+      fatal: false,
+    };
   if (e instanceof DatabaseError)
     return { state: "error", code: "DATABASE", message: "Supabase konnte die Daten nicht speichern. Details stehen im Server-Log.", fatal: true };
   return { state: "error", code: "INTERNAL", message: "Unerwarteter Fehler. Details stehen im Server-Log.", fatal: false };

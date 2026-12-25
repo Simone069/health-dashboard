@@ -1,3 +1,4 @@
+import { focusFromNotes, kindOf } from "@/lib/coach/training";
 import { categorize } from "@/lib/data/categories";
 import type { SleepStageType } from "@/lib/data/types";
 import { localDate } from "@/lib/dates";
@@ -49,6 +50,22 @@ const rollups: Record<string, (p: RollupPoint) => Record<string, number | null> 
       ? { hr_avg: num(p.heartRate.beatsPerMinuteAvg), hr_min: num(p.heartRate.beatsPerMinuteMin), hr_max: num(p.heartRate.beatsPerMinuteMax) }
       : null,
 };
+
+export function mapWeight(points: RollupPoint[]) {
+  return points.flatMap((p) => {
+    const grams = num(p.weight?.weightGramsAvg);
+    return p.civilStartTime && grams ? [{ date: fromGDate(p.civilStartTime.date), weight_kg: grams / 1000 }] : [];
+  });
+}
+
+/** Schwerpunkte aus eigenen Notizen zu Krafteinheiten */
+export function mapFocusNotes(points: DataPoint[]) {
+  return points.flatMap((p) => {
+    const e = p.exercise;
+    const focus = e && kindOf(e.exerciseType) === "strength" ? focusFromNotes(e.notes) : null;
+    return e && focus ? [{ activity_id: pointId(p, e.interval.startTime), focus }] : [];
+  });
+}
 
 export const ROLLUP_TYPES = Object.keys(rollups);
 

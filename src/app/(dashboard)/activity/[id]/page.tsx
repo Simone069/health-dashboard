@@ -71,7 +71,7 @@ export default async function ActivityDetailPage({ params }: PageProps<"/activit
           )}
         </ChartCard>
         <Card>
-          <h2 className="font-medium">Zeit in Pulszonen</h2>
+          <h2 className="font-semibold">Zeit in Pulszonen</h2>
           {zoneMax > 0 ? (
             <ul className="mt-5 space-y-5">
               {zones.map((z) => (

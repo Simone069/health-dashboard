@@ -1,3 +1,5 @@
+import type { CoachData } from "@/lib/coach/types";
+
 /** Internes Datenmodell. `null` heisst immer: Google hat keinen Wert geliefert. */
 
 export type DailyMetrics = {
@@ -118,6 +120,8 @@ export interface HealthRepository {
   heartRate(fromIso: string, toIso: string, windowSeconds: 60 | 300): Promise<HeartRateBucket[]>;
   latestHeartRate(): Promise<LatestHeartRate | null>;
   connection(): Promise<ConnectionInfo>;
+  /** Profil, Trainingszuordnung und Gewicht. `null`: Die Tabellen fehlen noch in Supabase. */
+  coach(from: string, to: string): Promise<CoachData | null>;
 }
 
 export const EMPTY_DAY: Omit<DailyMetrics, "date"> = {

@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-white/6 bg-surface p-8 text-center">
+      <div className="w-full max-w-sm rounded-[22px] bg-surface p-8 text-center">
         <HeartPulse size={30} className="mx-auto text-heart" aria-hidden />
         <h1 className="mt-5 text-xl font-semibold tracking-tight">Health Dashboard</h1>
         <p className="mt-2 text-sm text-muted">Melde dich mit deinem freigeschalteten Google-Konto an.</p>
@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         )}
         {/* Route Handler: normaler Link, darf nicht vorab geladen werden */}
-        <a href="/api/auth/login" className="mt-6 block rounded-xl bg-ink px-4 py-3 text-sm font-medium text-page">
+        <a href="/api/auth/login" className="btn-primary mt-6 w-full">
           Mit Google anmelden
         </a>
       </div>

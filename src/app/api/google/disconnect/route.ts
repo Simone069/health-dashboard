@@ -1,9 +1,9 @@
 import { decryptRefreshToken, loadConnection } from "@/lib/google/connection";
 import { revokeToken } from "@/lib/google/oauth";
 import { authorize, redirectTo } from "@/lib/server/http";
-import { DatabaseError, db } from "@/lib/server/supabase";
+import { DatabaseError, db, isMissingTable } from "@/lib/server/supabase";
 
-const DATA_TABLES = ["daily_metrics", "activities", "sleep_sessions", "heart_rate_buckets", "latest_heart_rate", "sync_runs"];
+const DATA_TABLES = ["daily_metrics", "activities", "sleep_sessions", "heart_rate_buckets", "latest_heart_rate", "sync_runs", "body_measurements", "user_profiles"];
 
 /** Widerruft den Zugriff bei Google und löscht die Tokens, auf Wunsch auch alle Gesundheitsdaten. */
 export async function POST(request: Request) {
@@ -23,7 +23,8 @@ export async function POST(request: Request) {
   }
   for (const table of ["google_connections", ...(deleteData ? DATA_TABLES : [])]) {
     const { error } = await db().from(table).delete().eq("user_id", userId);
-    if (error) throw new DatabaseError(`${table} löschen`, error);
+    const failure = error && new DatabaseError(`${table} löschen`, error);
+    if (failure && !isMissingTable(failure)) throw failure;
   }
   return redirectTo(`/connection?notice=${revoked ? "disconnected" : "disconnected_not_revoked"}`, 303);
 }

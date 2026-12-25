@@ -20,6 +20,8 @@ export type Exercise = {
   interval: SessionInterval;
   exerciseType: string;
   displayName?: string;
+  /** Freitext, von Hand in der Google-Health-App erfasst */
+  notes?: string;
   activeDuration?: string;
   exerciseMetadata?: { hasGps?: boolean; poolLengthMillimeters?: Int64 };
   metricsSummary?: {
@@ -53,6 +55,7 @@ export type DataPoint = {
   name?: string;
   exercise?: Exercise;
   sleep?: Sleep;
+  height?: { heightMillimeters: Int64; sampleTime: { physicalTime: string } };
   heartRate?: { beatsPerMinute: Int64; sampleTime: { physicalTime: string } };
   dailyRestingHeartRate?: { date: GDate; beatsPerMinute: Int64 };
   dailyHeartRateVariability?: {
@@ -77,5 +80,6 @@ export type RollupPoint = {
     activeMinutesRollupByActivityLevel?: { activityLevel: "LIGHT" | "MODERATE" | "VIGOROUS"; activeMinutesSum?: Int64 }[];
   };
   activeZoneMinutes?: { sumInFatBurnHeartZone?: Int64; sumInCardioHeartZone?: Int64; sumInPeakHeartZone?: Int64 };
+  weight?: { weightGramsAvg?: number };
   heartRate?: { beatsPerMinuteAvg?: number; beatsPerMinuteMin?: number; beatsPerMinuteMax?: number };
 };

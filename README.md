@@ -11,6 +11,9 @@ Gebaut mit Next.js, TypeScript, Tailwind CSS, Recharts und Supabase. Es nutzt au
 | Sleep | Schlafdauer, Phasen, Verlauf der Nacht, Historie |
 | Recovery | HRV, Ruhepuls, Atemfrequenz, Sauerstoffsättigung, Hauttemperatur, VO₂max |
 | Analytics | Wochen- und Monatsübersichten, historische Diagramme, Zeitraumvergleiche |
+| Training | erkannter Split, Empfehlung für heute, Pause pro Muskelgruppe, Wochenplan |
+| Ernährung | Kalorienziel, Protein, Fett, Kohlenhydrate, Gewichtsverlauf |
+| Profil | Geburtsdatum, Grösse, Gewicht, Ziel |
 | Verbindung | Status, Berechtigungen, letzte Synchronisationen, Trennen und Löschen |
 
 ## 1. Mit Beispieldaten starten
@@ -36,10 +39,12 @@ npm run dev
 1. Erstelle auf [supabase.com](https://supabase.com/dashboard) ein neues Projekt, am besten mit einer Region in deiner Nähe.
 2. Öffne **SQL Editor**, füge den ganzen Inhalt von
    [`supabase/migrations/20261225120000_health_dashboard.sql`](supabase/migrations/20261225120000_health_dashboard.sql) ein und klicke auf **Run**.
-3. Prüfe im **Table Editor**, ob acht Tabellen da sind: `app_users`, `google_connections`, `daily_metrics`, `activities`,
-   `sleep_sessions`, `heart_rate_buckets`, `latest_heart_rate`, `sync_runs`.
-4. Kopiere die Projekt-URL (`https://<projekt>.supabase.co`) nach `SUPABASE_URL`.
-5. Öffne **Settings > API Keys** und kopiere den **Secret Key** (`sb_secret_...`) nach `SUPABASE_SECRET_KEY`.
+3. Mach dasselbe mit [`supabase/migrations/20261225180000_training_and_nutrition.sql`](supabase/migrations/20261225180000_training_and_nutrition.sql).
+   Hast du die erste Datei schon früher ausgeführt, brauchst du nur noch diese. Vorhandene Daten bleiben unverändert.
+4. Prüfe im **Table Editor**, ob elf Tabellen da sind: `app_users`, `google_connections`, `daily_metrics`, `activities`,
+   `sleep_sessions`, `heart_rate_buckets`, `latest_heart_rate`, `sync_runs`, `user_profiles`, `activity_labels`, `body_measurements`.
+5. Kopiere die Projekt-URL (`https://<projekt>.supabase.co`) nach `SUPABASE_URL`.
+6. Öffne **Settings > API Keys** und kopiere den **Secret Key** (`sb_secret_...`) nach `SUPABASE_SECRET_KEY`.
 
 Den Publishable Key brauchst du nicht, und unter **Authentication** musst du nichts einstellen: Die Anmeldung macht die App
 selbst über Google. Row Level Security ist auf allen Tabellen aktiv, ohne Freigabe für den Browser. Nur der Server kommt an die Daten.
@@ -135,6 +140,22 @@ Fehlt ein Wert, nennt die Seite `/setup` ihn beim Namen. Danach meldest du dich 
 
 Die «aktuelle Herzfrequenz» ist der letzte Wert, den dein Gerät an Google übertragen hat, kein Live-Signal. Die App zeigt den Messzeitpunkt dazu.
 
+## Training und Ernährung
+
+Beides sind Faustregeln, keine medizinische Beurteilung. Die Regeln stehen in `src/lib/coach` und in der App selbst.
+
+- **Split:** Google meldet nur «Krafttraining», keine Muskelgruppen. Ordne deine Einheiten unter **Training** zu, oder schreibe «Push»,
+  «Pull», «Beine», «Oberkörper», «Unterkörper» oder «Ganzkörper» in die Notiz der Google-Health-App. Ab drei zugeordneten Einheiten in
+  4 Wochen (und mindestens 60 % aller Krafteinheiten) wird der Split erkannt.
+- **Empfehlung für heute:** Auffällig sind HRV unter und Ruhepuls über deinem üblichen Bereich (Mittelwert ± eine Standardabweichung der
+  letzten 28 Tage), weniger als 6 Stunden Schlaf, mehr als das 1.5-Fache deines üblichen Umfangs und 6 Trainingstage am Stück.
+  Ein Zeichen bedeutet locker trainieren, ab zwei wird ein Ruhetag empfohlen.
+- **Kalorien:** Grundlage ist dein gemessener Verbrauch der letzten 28 Tage. Fehlen noch 10 Tage mit Daten, rechnet die App mit
+  Mifflin-St Jeor und deiner Aktivität im Alltag. Abnehmen: 15 % weniger, höchstens 500 kcal und nie unter dem Ruheumsatz.
+  Aufbauen: 10 % mehr, höchstens 300 kcal.
+- **Schutzregeln:** kein Kalorienziel unter 18 Jahren, kein Defizit bei Untergewicht.
+- **Nicht enthalten:** was du gegessen hast. Google bietet dafür eine eigene Berechtigung, die diese App nicht verlangt.
+
 ## Verwendete Endpunkte
 
 Alle unter `https://health.googleapis.com/v4/users/me/`, geprüft mit dem Discovery-Dokument der API:
@@ -142,8 +163,8 @@ Alle unter `https://health.googleapis.com/v4/users/me/`, geprüft mit dem Discov
 | Methode | Datentypen |
 | --- | --- |
 | `GET identity` | Zuordnung des Google-Health-Profils |
-| `GET dataTypes/{typ}/dataPoints` | `heart-rate` (letzter Wert) |
-| `POST dataTypes/{typ}/dataPoints:dailyRollUp` | `steps`, `distance`, `total-calories`, `active-minutes`, `active-zone-minutes`, `heart-rate` |
+| `GET dataTypes/{typ}/dataPoints` | `heart-rate`, `height` (letzter Wert) |
+| `POST dataTypes/{typ}/dataPoints:dailyRollUp` | `steps`, `distance`, `total-calories`, `active-minutes`, `active-zone-minutes`, `heart-rate`, `weight` |
 | `GET dataTypes/{typ}/dataPoints:reconcile` | `daily-resting-heart-rate`, `daily-heart-rate-variability`, `daily-respiratory-rate`, `daily-oxygen-saturation`, `daily-sleep-temperature-derivations`, `daily-vo2-max`, `sleep`, `exercise` |
 | `POST dataTypes/{typ}/dataPoints:rollUp` | `heart-rate` (Verlauf pro Tag und Aktivität) |
 
@@ -170,6 +191,7 @@ Welche Werte ankommen, hängt vom Gerät ab. Liefert Google nichts, zeigt die Ap
 | Kein Google-Health-Profil | Google-Health-App mit demselben privaten Konto einrichten |
 | Berechtigung fehlt | neu verbinden und alle drei Berechtigungen ankreuzen |
 | Neu verbinden | Zugriff abgelaufen oder widerrufen; bei Weg B im Status Testing nach 7 Tagen normal |
+| Datenbank-Update nötig | zweite SQL-Datei aus Schritt 2 im SQL Editor ausführen |
 | Konto nicht freigeschaltet | Adresse in `ALLOWED_GOOGLE_EMAILS` prüfen |
 
 ## Entwicklung
@@ -186,6 +208,7 @@ npm run build
 | `src/app` | Seiten und API-Routen |
 | `src/components` | Oberfläche und Diagramme |
 | `src/lib/google` | OAuth, Health-API-Client, Umrechnung, Synchronisation |
+| `src/lib/coach` | Regeln für Split, Erholung und Ernährung |
 | `src/lib/server` | Konfiguration, Verschlüsselung, Sitzung, Supabase |
 | `src/lib/data` | Datentypen, Auswertungen, Beispieldaten |
 | `supabase/migrations` | Datenbankschema |

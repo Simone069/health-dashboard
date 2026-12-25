@@ -1,5 +1,6 @@
 import { Bike, Dumbbell, Footprints, Waves } from "lucide-react";
 import Link from "next/link";
+import { LEVEL_ICON, WeekStrip } from "@/components/coach";
 import { ChartCard } from "@/components/charts/chart-card";
 import { HeartRateChart } from "@/components/charts/heart-rate-chart";
 import { Hypnogram } from "@/components/charts/hypnogram";
@@ -9,6 +10,7 @@ import { activeMinutes, durationMinutes, fillDays, mainSleepByDate, mean } from 
 import type { ActivityCategory, DailyMetrics } from "@/lib/data/types";
 import { addDays, localDate, startOfDay } from "@/lib/dates";
 import { formatDay, formatMinutes, formatTime, formatValue, relativeDay, type ValueFormat } from "@/lib/format";
+import { getCoach } from "@/lib/server/coach";
 import { getContext } from "@/lib/server/context";
 
 const ICONS: Record<ActivityCategory, typeof Bike> = { run: Footprints, bike: Bike, swim: Waves, other: Dumbbell };
@@ -25,6 +27,8 @@ export default async function OverviewPage() {
     repo.latestHeartRate(),
     repo.heartRate(dayStart, dayEnd, 300),
   ]);
+  const coach = await getCoach();
+  const LevelIcon = LEVEL_ICON[coach.readiness.level];
   const days = fillDays(rows, from, today);
   const nights = mainSleepByDate(sleep);
   const sleepByDay = days.map((d) => nights.get(d.date)?.minutesAsleep ?? null);
@@ -63,6 +67,28 @@ export default async function OverviewPage() {
   return (
     <>
       <PageHeader title="Overview" subtitle={formatDay(today, "long")} />
+      <Card className="mb-4 grid gap-6 xl:grid-cols-2 xl:gap-10">
+        <div className="flex flex-col">
+          <h2 className="flex items-start gap-3 text-2xl font-bold tracking-tight">
+            <LevelIcon size={26} className="mt-1 shrink-0" aria-hidden />
+            {coach.advice.title}
+          </h2>
+          <p className="mt-2 max-w-prose text-sm text-muted">{coach.advice.text}</p>
+          <div className="mt-4 flex flex-wrap gap-2 xl:mt-auto xl:pt-4">
+            <Link href="/training" className="btn">Warum?</Link>
+            {coach.available && coach.nutrition.status !== "minor" && (
+              <Link href="/nutrition" className="btn">
+                {coach.nutrition.status === "ok" ? `Tagesziel ${formatValue(coach.nutrition.target, "int")} kcal` : "Kalorienziel einrichten"}
+              </Link>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="mb-3 text-sm text-muted">Diese Woche{coach.split ? `, ${coach.split.name}` : ""}</p>
+          <WeekStrip plan={coach.profile.plan} sessions={coach.sessions} today={today} />
+        </div>
+      </Card>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatTile
           label="Herzfrequenz"
@@ -151,8 +177,8 @@ export default async function OverviewPage() {
 
         <Card>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-medium">Letzte Aktivitäten</h2>
-            <Link href="/activity" className="text-sm text-muted hover:text-ink">Alle</Link>
+            <h2 className="font-semibold">Letzte Aktivitäten</h2>
+            <Link href="/activity" className="-my-3 py-3 text-sm text-muted hover:text-ink">Alle</Link>
           </div>
           {activities.length ? (
             <ul className="divide-y divide-line">
@@ -182,8 +208,8 @@ export default async function OverviewPage() {
 
       <Card className="mt-4">
         <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="font-medium">Schlafverlauf{night ? `, ${night.when.toLowerCase() === "heute" ? "letzte Nacht" : night.when}` : ""}</h2>
-          <Link href="/sleep" className="text-sm text-muted hover:text-ink">Details</Link>
+          <h2 className="font-semibold">Schlafverlauf{night ? `, ${night.when.toLowerCase() === "heute" ? "letzte Nacht" : night.when}` : ""}</h2>
+          <Link href="/sleep" className="-my-3 py-3 text-sm text-muted hover:text-ink">Details</Link>
         </div>
         {lastNight?.stages.length ? (
           <Hypnogram session={lastNight} timeZone={timeZone} />

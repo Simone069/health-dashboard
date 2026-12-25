@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {children}
@@ -25,7 +25,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-white/6 bg-surface p-5 ${className}`}>
+    <section className={`min-w-0 rounded-[22px] bg-surface p-5 ${className}`}>
       {children}
     </section>
   );
@@ -72,7 +72,7 @@ export function StatTile({
       </div>
       {value !== null ? (
         <>
-          <p className="mt-3 text-3xl font-semibold tracking-tight">
+          <p className="mt-3 text-3xl font-bold tracking-tight">
             {value}
             {unit && <span className="ml-1.5 text-base font-normal text-muted">{unit}</span>}
           </p>
@@ -107,7 +107,7 @@ export function MiniStat({
   return (
     <div>
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 font-semibold whitespace-nowrap sm:text-lg">
+      <dd className="mt-1 text-base font-semibold whitespace-nowrap sm:text-lg">
         {value === null ? <span className="text-sm font-normal text-faint">Keine Daten</span> : formatValue(value, format)}
       </dd>
       {hint && value !== null && <dd className="text-xs text-faint">{hint}</dd>}
@@ -125,15 +125,15 @@ export function SegmentedLinks({
   active: string;
 }) {
   return (
-    <nav aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-surface p-1">
+    <nav aria-label={label} className="flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-raised/70 p-0.5">
       {options.map((o) => (
         <Link
           key={o.value}
           href={o.href}
           scroll={false}
           aria-current={o.value === active ? "true" : undefined}
-          className={`shrink-0 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-            o.value === active ? "bg-raised font-medium text-ink" : "text-muted hover:text-ink"
+          className={`flex min-h-10 shrink-0 items-center rounded-[10px] px-3.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
+            o.value === active ? "bg-[#636366] text-ink" : "text-ink/80 hover:text-ink"
           }`}
         >
           {o.label}

@@ -58,14 +58,14 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-medium">Zeiträume vergleichen</h2>
+            <h2 className="font-semibold">Zeiträume vergleichen</h2>
             <p className="mt-0.5 text-sm text-muted">
               {formatDay(addDays(yesterday, -(n - 1)))} bis {formatDay(yesterday)} gegenüber den {n} Tagen davor, Tagesdurchschnitt
             </p>
           </div>
           <SegmentedLinks label="Vergleichszeitraum" active={compare} options={COMPARE.map((c) => ({ value: c, label: `${c} Tage`, href: href({ compare: c }) }))} />
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] text-left text-sm tabular-nums">
             <thead className="text-xs text-muted">
               <tr>
@@ -98,7 +98,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
       </Card>
 
       <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">{view === "week" ? "Wochenübersicht" : "Monatsübersicht"}</h2>
+        <h2 className="text-xl font-bold tracking-tight">{view === "week" ? "Wochenübersicht" : "Monatsübersicht"}</h2>
         <SegmentedLinks label="Übersicht" active={view} options={[{ value: "week", label: "Wochen", href: href({ view: "week" }) }, { value: "month", label: "Monate", href: href({ view: "month" }) }]} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
@@ -124,7 +124,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
       </div>
 
       <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Historie</h2>
+        <h2 className="text-xl font-bold tracking-tight">Historie</h2>
         <SegmentedLinks label="Messgrösse" active={metricKey} options={METRICS.map((m) => ({ value: m.key, label: m.label, href: href({ metric: m.key }) }))} />
       </div>
       <ChartCard

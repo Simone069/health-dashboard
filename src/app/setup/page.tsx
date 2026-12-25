@@ -15,7 +15,7 @@ export default function SetupPage() {
         Diese Umgebungsvariablen musst du noch setzen, lokal in <code>.env.local</code> oder in Vercel unter Settings, Environment
         Variables. Die Anleitung steht im README.
       </p>
-      <ul className="mt-6 divide-y divide-line rounded-2xl border border-white/6 bg-surface px-5">
+      <ul className="mt-6 divide-y divide-line rounded-[22px] bg-surface px-5">
         {problems.map((p) => (
           <li key={p} className="py-3 font-mono text-sm">{p}</li>
         ))}

@@ -45,6 +45,7 @@ export function TrendChart({
   reference,
   dateLabel = "Tag",
   height = 240,
+  connect = false,
 }: {
   data: Row[];
   series: Series[];
@@ -53,6 +54,8 @@ export function TrendChart({
   reference?: { value: number; label: string };
   dateLabel?: "Tag" | "Woche" | "Monat";
   height?: number;
+  /** Verbindet Messungen über Tage ohne Wert hinweg, z. B. beim Gewicht. */
+  connect?: boolean;
 }) {
   const ticks = format === "hours" && kind === "bar" ? hourTicks(data, series) : undefined;
   const label = (date: string) =>
@@ -132,7 +135,7 @@ export function TrendChart({
                 strokeWidth={s.muted ? 1 : 2}
                 strokeOpacity={s.muted ? 0.45 : 1}
                 strokeLinecap="round"
-                connectNulls={false}
+                connectNulls={connect}
                 isAnimationActive={false}
                 activeDot={s.muted ? false : { r: 5, stroke: COLORS.surface, strokeWidth: 2 }}
                 dot={({ cx, cy, index }) => {

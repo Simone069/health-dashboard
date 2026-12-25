@@ -15,11 +15,16 @@ export function db(): SupabaseClient {
 }
 
 export class DatabaseError extends Error {
+  readonly code: string | undefined;
   constructor(action: string, cause: { message: string; code?: string }) {
     super(`Supabase: ${action} fehlgeschlagen (${cause.code ?? "?"}: ${cause.message})`);
     this.name = "DatabaseError";
+    this.code = cause.code;
   }
 }
+
+/** Die Tabelle fehlt: Eine neuere Migration wurde in Supabase noch nicht ausgeführt. */
+export const isMissingTable = (e: unknown) => e instanceof DatabaseError && (e.code === "PGRST205" || e.code === "42P01");
 
 const PAGE = 1000;
 

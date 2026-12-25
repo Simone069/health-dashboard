@@ -43,7 +43,7 @@ export function SyncButton({ auto }: { auto?: boolean }) {
         type="button"
         onClick={() => run("manual")}
         disabled={running}
-        className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2 text-sm transition-colors hover:bg-line disabled:text-muted"
+        className="btn"
       >
         <RefreshCw size={15} className={running ? "animate-spin" : ""} aria-hidden />
         {running ? "Synchronisiert…" : "Synchronisieren"}

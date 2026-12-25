@@ -111,9 +111,9 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
       </div>
 
       <Card className="mt-4">
-        <h2 className="mb-2 font-medium">Alle Aktivitäten</h2>
+        <h2 className="mb-2 font-semibold">Alle Aktivitäten</h2>
         {shown.length ? (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm tabular-nums">
               <thead className="text-xs text-muted">
                 <tr>

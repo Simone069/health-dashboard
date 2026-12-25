@@ -2,10 +2,10 @@ import "server-only";
 import type { ConnectionState, SyncIssue } from "@/lib/data/types";
 import { addDays, localDate, startOfDay } from "@/lib/dates";
 import { appTimeZone } from "@/lib/server/config";
-import { DatabaseError, db, fetchAll, upsertAll } from "@/lib/server/supabase";
+import { DatabaseError, db, fetchAll, isMissingTable, upsertAll } from "@/lib/server/supabase";
 import { describeError, loadConnection, tokenProvider, updateConnection } from "./connection";
 import { healthClient, type HealthClient } from "./health-client";
-import { DAILY_TYPES, mapDaily, mapDailyRollup, mapExercise, mapHeartRate, mapSleep, ROLLUP_TYPES } from "./mapping";
+import { DAILY_TYPES, mapDaily, mapDailyRollup, mapExercise, mapFocusNotes, mapHeartRate, mapSleep, mapWeight, ROLLUP_TYPES } from "./mapping";
 import { HEALTH_SCOPES } from "./oauth";
 
 /** Beim ersten Mal wird ein Jahr geladen, danach nur noch neue Tage. */
@@ -116,7 +116,38 @@ const STEPS: Step[] = [
     scope: activity,
     run: async (c) => {
       const points = await c.client.reconcile("exercise", `exercise.interval.civil_start_time >= "${c.from}"`, 25);
-      return replaceSessions("activities", c, points.map((p) => mapExercise(p, c.timeZone)).filter(isPresent));
+      const count = await replaceSessions("activities", c, points.map((p) => mapExercise(p, c.timeZone)).filter(isPresent));
+      const notes = mapFocusNotes(points).map((n) => ({ ...n, user_id: c.userId }));
+      if (notes.length) {
+        // Eine eigene Zuordnung im Dashboard hat Vorrang vor der Notiz.
+        const { error } = await db().from("activity_labels").upsert(notes, { onConflict: "user_id,activity_id", ignoreDuplicates: true });
+        const failure = error && new DatabaseError("Zuordnung speichern", error);
+        if (failure && !isMissingTable(failure)) throw failure;
+      }
+      return count;
+    },
+  },
+  {
+    key: "weight",
+    label: "Gewicht",
+    scope: metrics,
+    run: async (c) => {
+      const rows = mapWeight(await c.client.dailyRollUp("weight", c.from, c.today));
+      await upsertAll("body_measurements", rows.map((r) => ({ ...r, user_id: c.userId })), "user_id,date");
+      return rows.length;
+    },
+  },
+  {
+    key: "height",
+    label: "Körpergrösse",
+    scope: metrics,
+    run: async (c) => {
+      const [point] = await c.client.newest("height", 'height.sample_time.physical_time >= "2000-01-01T00:00:00Z"', 1);
+      const mm = Number(point?.height?.heightMillimeters);
+      if (!mm) return 0;
+      const date = localDate(point.height!.sampleTime.physicalTime, c.timeZone);
+      await upsertAll("body_measurements", [{ user_id: c.userId, date, height_cm: mm / 10 }], "user_id,date");
+      return 1;
     },
   },
   {

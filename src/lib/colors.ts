@@ -1,18 +1,18 @@
 /**
  * Diagrammfarben. Eine Farbe gehört fest zu einer Messgrösse, nie zu einem Rang.
- * Die Kombinationen wurden auf der Kartenfläche #161618 auf Kontrast und
+ * Die Kombinationen wurden auf der Kartenfläche #1c1c1e auf Kontrast und
  * Farbfehlsichtigkeit geprüft (Aktivitäten: blau/orange/aqua, Schlaf: Violett-Rampe).
  */
 export const COLORS = {
-  heart: "#eb6263",
+  heart: "#f06a6b",
   hrv: "#00a888",
   steps: "#338ced",
   sleep: "#9887ef",
   active: "#e76624",
   neutral: "#8b8b94",
-  grid: "#2a2a2e",
-  axis: "#a0a0a8",
-  surface: "#161618",
+  grid: "#3a3a3c",
+  axis: "#a6a6ad",
+  surface: "#1c1c1e",
 } as const;
 
 export const CATEGORY_COLORS = {
@@ -23,10 +23,10 @@ export const CATEGORY_COLORS = {
 } as const;
 
 export const STAGE_COLORS = {
-  DEEP: "#5a43c4",
-  LIGHT: "#8b78ea",
-  REM: "#c5bbf8",
+  DEEP: "#6a53d6",
+  LIGHT: "#9a89f0",
+  REM: "#d0c8fa",
   AWAKE: "#e76624",
-  ASLEEP: "#8b78ea",
+  ASLEEP: "#9a89f0",
   RESTLESS: "#e76624",
 } as const;

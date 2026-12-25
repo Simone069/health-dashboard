@@ -1,4 +1,5 @@
 import "server-only";
+import { EMPTY_PROFILE, parsePlan, type CoachData, type Focus } from "@/lib/coach/types";
 import type {
   Activity,
   ConnectionInfo,
@@ -9,7 +10,7 @@ import type {
   SleepSession,
   SyncIssue,
 } from "@/lib/data/types";
-import { DatabaseError, db, fetchAll } from "./supabase";
+import { DatabaseError, db, fetchAll, isMissingTable } from "./supabase";
 
 /* Spaltennamen werden direkt in der Abfrage auf das Datenmodell abgebildet. */
 const DAILY = `date, steps, distanceM:distance_m, caloriesKcal:calories_kcal,
@@ -61,6 +62,43 @@ export function supabaseRepository(userId: string): HealthRepository {
       return data;
     },
     connection: () => connectionInfo(userId),
+    coach: async (from, to) => {
+      try {
+        return await coachData(userId, from, to);
+      } catch (e) {
+        if (isMissingTable(e)) return null;
+        throw e;
+      }
+    },
+  };
+}
+
+async function coachData(userId: string, from: string, to: string): Promise<CoachData> {
+  const [profile, height, labels, weights] = await Promise.all([
+    db().from("user_profiles").select("birth_date, sex, height_cm, weight_kg, activity_level, goal, week_plan").eq("user_id", userId).maybeSingle(),
+    db().from("body_measurements").select("height_cm").eq("user_id", userId).not("height_cm", "is", null)
+      .order("date", { ascending: false }).limit(1).maybeSingle(),
+    fetchAll<{ activity_id: string; focus: Focus }>("Zuordnungen lesen", (a, b) =>
+      db().from("activity_labels").select("activity_id, focus").eq("user_id", userId).order("activity_id").range(a, b),
+    ),
+    fetchAll<{ date: string; weightKg: number }>("Gewicht lesen", (a, b) =>
+      db().from("body_measurements").select("date, weightKg:weight_kg").eq("user_id", userId).not("weight_kg", "is", null)
+        .gte("date", from).lte("date", to).order("date").range(a, b),
+    ),
+  ]);
+  if (profile.error) throw new DatabaseError("Profil lesen", profile.error);
+  if (height.error) throw new DatabaseError("Grösse lesen", height.error);
+  const p = profile.data;
+  return {
+    profile: p
+      ? {
+          birthDate: p.birth_date, sex: p.sex, heightCm: p.height_cm, weightKg: p.weight_kg,
+          activityLevel: p.activity_level, goal: p.goal, plan: parsePlan(p.week_plan),
+        }
+      : EMPTY_PROFILE,
+    labels: Object.fromEntries(labels.map((l) => [l.activity_id, l.focus])),
+    weights,
+    googleHeightCm: height.data?.height_cm ?? null,
   };
 }
 

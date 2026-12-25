@@ -1,4 +1,5 @@
-import { eachDay, localDate, startOfDay } from "@/lib/dates";
+import type { CoachData, Focus } from "@/lib/coach/types";
+import { addDays, eachDay, localDate, startOfDay } from "@/lib/dates";
 import type {
   Activity,
   ActivityCategory,
@@ -32,13 +33,18 @@ const dayIndex = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) / 
 /** Einzelne Tage ohne getragenes Gerät, damit auch der Leerzustand sichtbar ist. */
 const notWorn = (date: string) => dayIndex(date) % 23 === 7;
 
-const PLAN: Record<number, { category: ActivityCategory; type: string; name: string } | undefined> = {
-  1: { category: "run", type: "RUNNING", name: "Lauf" },
-  2: { category: "swim", type: "SWIMMING_POOL", name: "Schwimmen" },
-  4: { category: "run", type: "RUNNING", name: "Lauf" },
-  6: { category: "bike", type: "OUTDOOR_BIKE", name: "Velofahrt" },
-  0: { category: "bike", type: "OUTDOOR_BIKE", name: "Velofahrt" },
+type DemoSession = { category: ActivityCategory; type: string; name: string };
+const strength: DemoSession = { category: "other", type: "STRENGTH_TRAINING", name: "Krafttraining" };
+/** Schlüssel: Tage seit dem 1.1.1970 modulo 7, also 4 = Montag */
+const PLAN: Record<number, DemoSession | undefined> = {
+  4: strength,
+  5: { category: "run", type: "RUNNING", name: "Lauf" },
+  6: strength,
+  0: { category: "swim", type: "SWIMMING_POOL", name: "Schwimmen" },
+  1: strength,
+  2: { category: "bike", type: "OUTDOOR_BIKE", name: "Velofahrt" },
 };
+const DEMO_FOCUS: Record<number, Focus | undefined> = { 4: "push", 6: "pull", 1: "legs" };
 
 export function demoRepository(timeZone: string, now = new Date()): HealthRepository {
   const today = localDate(now, timeZone);
@@ -79,7 +85,7 @@ export function demoRepository(timeZone: string, now = new Date()): HealthReposi
     const r = rng(`a${date}`);
     if (r() < 0.12) return null;
     const minutes = Math.round(
-      plan.category === "bike" ? 70 + r() * 75 : plan.category === "swim" ? 32 + r() * 20 : 34 + r() * 34,
+      plan.category === "bike" ? 70 + r() * 75 : plan.category === "swim" ? 32 + r() * 20 : plan === strength ? 55 + r() * 20 : 34 + r() * 34,
     );
     const start = new Date(startOfDay(date, timeZone).getTime() + (9 + r() * 1.5) * 3_600_000);
     const end = new Date(start.getTime() + minutes * 60_000);
@@ -95,9 +101,9 @@ export function demoRepository(timeZone: string, now = new Date()): HealthReposi
       endTime: end.toISOString(),
       localDate: date,
       activeSeconds: seconds,
-      distanceM: lengths ? lengths * 25 : Math.round(seconds * speed),
-      caloriesKcal: Math.round(minutes * (plan.category === "bike" ? 9 : 11)),
-      avgHr: Math.round((plan.category === "bike" ? 132 : plan.category === "swim" ? 136 : 148) + r() * 8),
+      distanceM: plan === strength ? null : lengths ? lengths * 25 : Math.round(seconds * speed),
+      caloriesKcal: Math.round(minutes * (plan === strength ? 6 : plan.category === "bike" ? 9 : 11)),
+      avgHr: Math.round((plan === strength ? 112 : plan.category === "bike" ? 132 : plan.category === "swim" ? 136 : 148) + r() * 8),
       steps: plan.category === "run" ? Math.round(minutes * 166) : null,
       elevationM: plan.category === "bike" ? Math.round(180 + r() * 420) : plan.category === "run" ? Math.round(30 + r() * 90) : null,
       activeZoneMinutes: Math.round(minutes * 1.2),
@@ -207,6 +213,24 @@ export function demoRepository(timeZone: string, now = new Date()): HealthReposi
       }
       return null;
     },
+    coach: async (from, to): Promise<CoachData> => ({
+      profile: {
+        birthDate: "1994-05-14", sex: null, heightCm: 178, weightKg: 75, activityLevel: "medium", goal: "gain",
+        plan: ["push", "run", "pull", "swim", "legs", "bike", "rest"],
+      },
+      // Die beiden neuesten Einheiten bleiben offen, damit die Zuordnung sichtbar ist.
+      labels: Object.fromEntries(
+        range(addDays(today, -60), addDays(today, -4)).flatMap((d) => {
+          const focus = DEMO_FOCUS[dayIndex(d) % 7];
+          return focus ? [[`demo-${d}`, focus]] : [];
+        }),
+      ),
+      weights: range(from, to).filter((d) => dayIndex(d) % 3 === 0).map((date) => ({
+        date,
+        weightKg: Math.round((75.2 + (dayIndex(date) - dayIndex(today)) * 0.018 + rng(`w${date}`)() * 0.7) * 10) / 10,
+      })),
+      googleHeightCm: 178,
+    }),
     connection: async (): Promise<ConnectionInfo> => ({
       state: "not_connected",
       connectedAt: null,
