@@ -104,10 +104,10 @@ verifizierten App und erlaubt höchstens 100 Personen. Für mehr Personen verlan
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | aus Schritt 2 |
 | `TOKEN_ENCRYPTION_KEY`, `SESSION_SECRET`, `CRON_SECRET` | drei verschiedene Zufallswerte |
 
-Zufallswert erzeugen (dreimal ausführen):
+Alle drei Zufallswerte erzeugen (Windows, macOS und Linux) und die Zeilen übernehmen:
 
 ```bash
-openssl rand -base64 32
+node -e "for (const n of ['TOKEN_ENCRYPTION_KEY','SESSION_SECRET','CRON_SECRET']) console.log(n + '=' + require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 Lokal gehören die Werte in `.env.local`, online in die Einstellungen von Vercel, nie ins Repository. Keine Variable darf mit
@@ -175,7 +175,10 @@ Welche Werte ankommen, hängt vom Gerät ab. Liefert Google nichts, zeigt die Ap
 ## Entwicklung
 
 ```bash
-npm run typecheck && npm run lint && npm test && npm run build
+npm run typecheck
+npm run lint
+npm test
+npm run build
 ```
 
 | Ordner | Inhalt |
